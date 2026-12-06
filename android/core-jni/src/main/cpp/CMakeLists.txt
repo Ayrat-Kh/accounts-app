@@ -29,8 +29,6 @@ find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(receipts_jni SHARED
     JniSupport.cpp
-    JsonMapping.cpp
-    KotlinPorts.cpp
-    ReceiptsCoreJni.cpp)
+    ViewModelsJni.cpp)
 target_compile_options(receipts_jni PRIVATE -Wall -Wextra)
-target_link_libraries(receipts_jni PRIVATE receipts_core nlohmann_json::nlohmann_json log)
+target_link_libraries(receipts_jni PRIVATE receipts_core nlohmann_json::nlohmann_json)

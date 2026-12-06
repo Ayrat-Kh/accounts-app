@@ -1,20 +1,23 @@
 # Android app
 
-The app is Jetpack Compose UI over the C++ core ([`../core`](../core)). Kotlin draws screens and talks to Android:
-camera, Google sign-in, Keystore, WorkManager. Reading receipts, storing them and syncing them happens in C++.
+The app is Jetpack Compose UI over the C++ core ([`../core`](../core)). Every screen's state and logic lives in the
+core's view models (`core/include/receipts/ui`), shared with the macOS app. Kotlin only draws that state, forwards
+taps and typing, and does what needs Android: the camera, photo files and navigation.
+
+For now the app works offline only: no sign-in and no sync.
 
 ## Modules
 
 | Module | What it is |
 |---|---|
-| `:core-jni` | Builds `../core` with the NDK, plus the bindings. `src/main/cpp` is a thin JNI layer: values cross as JSON, errors as `CoreException`. `ReceiptsCore.kt` is the Kotlin API, with suspend functions on `Dispatchers.IO`. `KeystoreSecureStore` and `LogcatLogger` implement the core's ports. |
-| `:app` | Screens. `AppContainer` is the composition root and `ui/AppNavigation.kt` is the map of all screens. Each `feature/*` has a `*ViewModel` (state as a `StateFlow`, calls into the core) and a `*Screen` (draws the state). |
+| `:core-jni` | Builds `../core` with the NDK, plus the bindings. `src/main/cpp` is a thin JNI layer: each view model sits behind a handle, and its state crosses as JSON (`StateJson.hpp` ↔ `UiState.kt`). `ReceiptsApp` opens the core and creates each screen's view model; `NativeViewModel` turns one into an androidx `ViewModel` with a `StateFlow`. |
+| `:app` | Screens only. `ui/AppNavigation.kt` is the map of all screens; each `feature/*Screen` draws its view model's state. |
 
 How a scan flows through the app:
 
 ```
-ScanScreen ──(photo, rotated upright)──► ReviewViewModel ──core.scanReceipt──► form pre-filled
-   user checks / corrects ──► core.saveReceipt (offline first) ──► SyncScheduler ──► SyncWorker ──► core.sync
+ScanScreen ──(photo, rotated upright)──► ReviewViewModel (C++) scans it ──► form pre-filled
+   user checks / corrects ──► save: stored on the device ──► back to the list
 ```
 
 ## Build
@@ -39,9 +42,8 @@ scripts/bootstrap-vcpkg.sh
 ./gradlew ktlintCheck detekt testDebugUnitTest :app:assembleDebug
 ```
 
-Settings live in `gradle.properties`:
-- `accounts.googleServerClientId`: the OAuth **Web** client ID whose ID tokens accounts-api accepts.
-- `accounts.apiBaseUrl`: the server.
+On first launch the app downloads the scanner models (about 350 MB) from their publishers (GitHub, Hugging Face); no
+account is needed.
 
-Override either with `-P...`. On first launch the app asks you to sign in, then downloads the scanner models (about
-350 MB) from the server.
+`gradle.properties` also holds the OAuth client ID and server URL (`accounts.googleServerClientId`,
+`accounts.apiBaseUrl`). Nothing reads them until sign-in and sync come back.

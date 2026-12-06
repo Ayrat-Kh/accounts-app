@@ -21,10 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.airatkhisamiev.accounts.core.SyncState
-import com.airatkhisamiev.accounts.money.formatMoney
+import com.airatkhisamiev.accounts.core.ReceiptDetailViewModel
 import com.airatkhisamiev.accounts.ui.common.ReceiptPhoto
-import com.airatkhisamiev.accounts.ui.common.rfc3339Date
 
 @Composable
 fun ReceiptDetailScreen(viewModel: ReceiptDetailViewModel, onDeleted: () -> Unit) {
@@ -34,21 +32,18 @@ fun ReceiptDetailScreen(viewModel: ReceiptDetailViewModel, onDeleted: () -> Unit
         if (state.deleted) onDeleted()
     }
 
-    val receipt = state.receipt
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        val receipt = state.receipt
         if (receipt == null) {
             Text(state.error ?: "Loading…")
             return@Column
         }
-        Text(formatMoney(receipt.money), style = MaterialTheme.typography.displaySmall)
-        Text(receipt.merchant ?: "Unknown shop", style = MaterialTheme.typography.titleMedium)
-        Text(rfc3339Date(receipt.purchasedAt))
-        if (receipt.syncState != SyncState.SYNCED) {
-            Text("Not uploaded yet", color = MaterialTheme.colorScheme.tertiary)
-        }
+        Text(receipt.amount, style = MaterialTheme.typography.displaySmall)
+        Text(receipt.merchant, style = MaterialTheme.typography.titleMedium)
+        Text(receipt.date)
         receipt.imagePath?.let { ReceiptPhoto(it, Modifier.fillMaxWidth()) }
         OutlinedButton(onClick = { confirmDelete = true }) { Text("Delete") }
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -58,11 +53,11 @@ fun ReceiptDetailScreen(viewModel: ReceiptDetailViewModel, onDeleted: () -> Unit
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete this receipt?") },
-            text = { Text("It will also be removed from your other devices.") },
+            text = { Text("This cannot be undone.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
-                    viewModel.delete()
+                    viewModel.remove()
                 }) { Text("Delete") }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }

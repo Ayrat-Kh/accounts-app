@@ -16,8 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-
-private const val BYTES_PER_MB = 1_048_576
+import com.airatkhisamiev.accounts.core.ModelsViewModel
 
 @Composable
 fun ModelsScreen(viewModel: ModelsViewModel, onReady: () -> Unit) {
@@ -37,8 +36,8 @@ fun ModelsScreen(viewModel: ModelsViewModel, onReady: () -> Unit) {
                 "(about 350 MB) are downloaded once. Wi-Fi recommended."
         )
         if (state.downloading) {
-            LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
-            Text("${state.bytesDone / BYTES_PER_MB} / ${state.bytesTotal / BYTES_PER_MB} MB")
+            LinearProgressIndicator(progress = { state.progress.toFloat() }, modifier = Modifier.fillMaxWidth())
+            Text(state.progressText)
         } else {
             Button(onClick = viewModel::download) { Text(if (state.error == null) "Download" else "Try again") }
         }

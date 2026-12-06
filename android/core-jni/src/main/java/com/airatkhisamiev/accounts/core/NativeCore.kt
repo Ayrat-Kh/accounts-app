@@ -1,36 +1,76 @@
 package com.airatkhisamiev.accounts.core
 
 /**
- * The raw native methods (ReceiptsCoreJni.cpp). Blocking; values are JSON
- * strings. Only [ReceiptsCore] uses this.
+ * The raw native methods (ViewModelsJni.cpp), one per C++ view model
+ * operation. Handles are native pointers owned by [ReceiptsApp] and
+ * [NativeViewModel]; states arrive as JSON (see UiState.kt).
  */
-@Suppress("TooManyFunctions") // one external function per native method in ReceiptsCoreJni.cpp
+@Suppress("TooManyFunctions") // mirrors core/include/receipts/ui one to one
 internal object NativeCore {
     init {
         System.loadLibrary("receipts_jni")
     }
 
-    external fun create(configJson: String, secureStore: SecureStore, logger: CoreLogger): Long
+    // The app (receipts::ui::AppViewModel)
 
-    external fun destroy(handle: Long)
+    external fun createApp(
+        dataDirectory: String,
+        caCertificatesDirectory: String,
+        decimalSeparator: String,
+        groupingSeparator: String,
+        symbolFirst: Boolean
+    ): Long
 
-    external fun signInWithGoogle(handle: Long, idToken: String)
+    external fun appState(app: Long): String
 
-    external fun signOut(handle: Long)
+    external fun destroyApp(app: Long)
 
-    external fun isSignedIn(handle: Long): Boolean
+    external fun receiptList(app: Long): Long
 
-    external fun modelsReady(handle: Long): Boolean
+    external fun review(app: Long, photoPath: String): Long
 
-    external fun downloadModels(handle: Long, progress: DownloadProgress)
+    external fun receiptDetail(app: Long, localId: String): Long
 
-    external fun scanReceipt(handle: Long, imagePath: String): String
+    external fun models(app: Long): Long
 
-    external fun saveReceipt(handle: Long, draftJson: String): String
+    external fun settings(app: Long): Long
 
-    external fun listReceipts(handle: Long): String
+    // Every screen's view model
 
-    external fun deleteReceipt(handle: Long, localId: String)
+    external fun state(viewModel: Long): String
 
-    external fun sync(handle: Long): String
+    external fun setListener(viewModel: Long, listener: StateListener)
+
+    external fun destroy(viewModel: Long)
+
+    // Screen actions
+
+    external fun loadReceipts(viewModel: Long)
+
+    external fun scan(viewModel: Long)
+
+    external fun setAmount(viewModel: Long, text: String)
+
+    external fun setCurrency(viewModel: Long, text: String)
+
+    external fun setDate(viewModel: Long, text: String)
+
+    external fun setMerchant(viewModel: Long, text: String)
+
+    external fun chooseAlternative(viewModel: Long, index: Int)
+
+    external fun save(viewModel: Long)
+
+    external fun loadReceipt(viewModel: Long)
+
+    external fun removeReceipt(viewModel: Long)
+
+    external fun downloadModels(viewModel: Long)
+
+    external fun setDefaultCurrency(viewModel: Long, text: String)
+}
+
+/** Native code calls [onChange] (by name) whenever a view model has new state. */
+internal fun interface StateListener {
+    fun onChange()
 }

@@ -1,4 +1,5 @@
-// The Android app: Jetpack Compose screens over the C++ core (:core-jni).
+// The Android app: Jetpack Compose screens that draw the C++ view models
+// (:core-jni) and forward user input to them. No presentation logic lives here.
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -20,9 +21,6 @@ android {
             // The core is built for these two (core-jni); drop other ABIs that libraries bring along.
             abiFilters += listOf("arm64-v8a", "x86_64")
         }
-
-        buildConfigField("String", "API_BASE_URL", "\"${property("accounts.apiBaseUrl")}\"")
-        buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"${property("accounts.googleServerClientId")}\"")
     }
 
     signingConfigs {
@@ -47,7 +45,6 @@ android {
 
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 
     compileOptions {
@@ -78,13 +75,6 @@ dependencies {
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play.services)
-    implementation(libs.googleid)
-    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.exifinterface)
     implementation(libs.kotlinx.coroutines.android)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
 }

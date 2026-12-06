@@ -23,10 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.airatkhisamiev.accounts.money.formatMoney
+import com.airatkhisamiev.accounts.core.ReviewViewModel
 import com.airatkhisamiev.accounts.ui.common.ReceiptPhoto
-
-private const val UNSURE_BELOW = 0.6
 
 @Composable
 fun ReviewScreen(viewModel: ReviewViewModel, photoPath: String, onSaved: () -> Unit) {
@@ -47,46 +45,41 @@ fun ReviewScreen(viewModel: ReviewViewModel, photoPath: String, onSaved: () -> U
             }
             return@Column
         }
-        state.confidence?.let { confidence ->
-            if (confidence < UNSURE_BELOW) {
-                Text("Not sure about the total, please check it.", color = MaterialTheme.colorScheme.tertiary)
-            }
+        if (state.unsure) {
+            Text("Not sure about the total, please check it.", color = MaterialTheme.colorScheme.tertiary)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = state.amount,
-                onValueChange = viewModel::onAmountChange,
+                onValueChange = viewModel::setAmount,
                 label = { Text("Total") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.weight(2f)
             )
             OutlinedTextField(
                 value = state.currency,
-                onValueChange = viewModel::onCurrencyChange,
+                onValueChange = viewModel::setCurrency,
                 label = { Text("Currency") },
                 modifier = Modifier.weight(1f)
             )
         }
-        if (state.alternatives.size > 1) {
+        if (state.alternatives.isNotEmpty()) {
             Text("Other amounts on the receipt:", style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.alternatives.forEach { candidate ->
-                    AssistChip(
-                        onClick = { viewModel.onAlternativeChosen(candidate) },
-                        label = { Text(formatMoney(candidate.money)) }
-                    )
+                state.alternatives.forEachIndexed { index, amount ->
+                    AssistChip(onClick = { viewModel.chooseAlternative(index) }, label = { Text(amount) })
                 }
             }
         }
         OutlinedTextField(
             value = state.date,
-            onValueChange = viewModel::onDateChange,
+            onValueChange = viewModel::setDate,
             label = { Text("Date (YYYY-MM-DD)") },
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
             value = state.merchant,
-            onValueChange = viewModel::onMerchantChange,
+            onValueChange = viewModel::setMerchant,
             label = { Text("Shop") },
             modifier = Modifier.fillMaxWidth()
         )

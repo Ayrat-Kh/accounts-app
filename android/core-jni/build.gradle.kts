@@ -1,4 +1,5 @@
-// The C++ core (../../core) compiled for Android, plus thin Kotlin bindings.
+// The C++ core (../../core) compiled for Android, plus thin Kotlin bindings
+// that expose its view models (receipts::ui) to Compose.
 // Its dependencies (Tesseract, llama.cpp, curl, OpenSSL, SQLite) are built by
 // vcpkg for the Android triplets during the CMake configure step, which needs
 // ANDROID_NDK_HOME in the environment (see android/README.md).
@@ -52,7 +53,9 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.kotlinx.coroutines.android)
+    // In the public API: screens extend ViewModel and expose StateFlow.
+    api(libs.androidx.lifecycle.viewmodel)
+    api(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
 }

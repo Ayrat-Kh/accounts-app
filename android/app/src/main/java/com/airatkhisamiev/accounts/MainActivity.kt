@@ -15,11 +15,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val container = (application as AccountsApplication).container
+        val receipts = (application as AccountsApplication).receipts
         setContent {
             AccountsTheme {
                 Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    AppNavigation(container)
+                    AppNavigation(receipts)
                 }
             }
         }
