@@ -2,7 +2,7 @@
 
 All the logic of the receipts app, in portable C++23. The app shells only draw the UI:
 - **Android:** Kotlin + Compose, through JNI ([`../android`](../android)).
-- **macOS:** SwiftUI through C++ interop (planned), using `scripts/build-xcframework.sh`.
+- **macOS:** SwiftUI through C++ interop ([`../macos`](../macos)), linked as the xcframework from `scripts/build-xcframework.sh`.
 - **Terminal:** `receipts-cli`.
 
 The core never includes a platform header.

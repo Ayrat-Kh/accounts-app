@@ -3,15 +3,16 @@ name: core
 # The portable C++ core on the desktop platforms it supports:
 #   Linux  GCC 14, tests under ASan + UBSan
 #   macOS  Apple Clang with Metal, tests, receipts-cli smoke run, xcframework
+#          and the SwiftUI app (macos/) over it
 # Both run the accuracy test with the real OCR and EmbeddingGemma models.
 # (The Android build of the core is covered by android.yml.)
 
 on:
   push:
     branches: [main]
-    paths: ["core/**", "scripts/download-models.sh", "scripts/bootstrap-vcpkg.sh", ".github/workflows/core.yml", ".github/actions/**"]
+    paths: ["core/**", "macos/**", "scripts/build-xcframework.sh", "scripts/download-models.sh", "scripts/bootstrap-vcpkg.sh", ".github/workflows/core.yml", ".github/actions/**"]
   pull_request:
-    paths: ["core/**", "scripts/download-models.sh", "scripts/bootstrap-vcpkg.sh", ".github/workflows/core.yml", ".github/actions/**"]
+    paths: ["core/**", "macos/**", "scripts/build-xcframework.sh", "scripts/download-models.sh", "scripts/bootstrap-vcpkg.sh", ".github/workflows/core.yml", ".github/actions/**"]
   workflow_dispatch:
 
 concurrency:
@@ -86,3 +87,9 @@ jobs:
       - name: xcframework
         if: runner.os == 'macOS'
         run: scripts/build-xcframework.sh
+
+      - name: macOS app
+        if: runner.os == 'macOS'
+        run: |
+          swift format lint --strict --recursive macos/Package.swift macos/Sources
+          swift build --package-path macos
