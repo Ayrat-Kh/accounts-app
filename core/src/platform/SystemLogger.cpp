@@ -2,6 +2,8 @@
 
 #if defined(__APPLE__)
 #include <os/log.h>
+#elif defined(__ANDROID__)
+#include <android/log.h>
 #else
 #include <cstdio>
 #endif
@@ -19,6 +21,16 @@ void SystemLogger::log(LogLevel level, std::string_view message) {
                                : level == LogLevel::Info    ? OS_LOG_TYPE_INFO
                                                             : OS_LOG_TYPE_DEBUG;
     os_log_with_type(log, type, "%{public}s", std::string(message).c_str());
+}
+
+#elif defined(__ANDROID__)
+
+void SystemLogger::log(LogLevel level, std::string_view message) {
+    const int priority = level == LogLevel::Error     ? ANDROID_LOG_ERROR
+                         : level == LogLevel::Warning ? ANDROID_LOG_WARN
+                         : level == LogLevel::Info    ? ANDROID_LOG_INFO
+                                                      : ANDROID_LOG_DEBUG;
+    __android_log_write(priority, "ReceiptsCore", std::string(message).c_str());
 }
 
 #else

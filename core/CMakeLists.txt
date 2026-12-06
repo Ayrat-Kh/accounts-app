@@ -69,6 +69,9 @@ target_link_libraries(receipts_core PRIVATE
     OpenSSL::Crypto
     unofficial::sqlite3::sqlite3
     nlohmann_json::nlohmann_json)
+if(ANDROID)
+    target_link_libraries(receipts_core PRIVATE log) # SystemLogger writes to Logcat
+endif()
 
 # Internals, for the CLI and tests that exercise pieces below the public API.
 add_library(receipts_core_internals INTERFACE)
