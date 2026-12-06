@@ -60,7 +60,9 @@ add_library(receipts_core STATIC
 target_include_directories(receipts_core
     PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include   # the public API (what hosts use)
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)      # internals
-target_compile_options(receipts_core PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_options(receipts_core PRIVATE -Wall -Wextra -Wpedantic
+    # Designated initializers leave out fields that keep their defaults on purpose.
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Wno-missing-designated-field-initializers>)
 target_link_libraries(receipts_core PRIVATE
     Tesseract::libtesseract
     leptonica
