@@ -34,3 +34,8 @@ android/.kotlin/
 *.gguf
 *.traineddata
 scripts/dev/.generated/
+
+# macOS / SwiftPM
+macos/.build/
+macos/.swiftpm/
+macos/ReceiptsCore.xcframework/
