@@ -12,6 +12,10 @@ namespace receipts::time {
 
 std::int64_t nowUnixMillis();
 
+// Today in the device's time zone, as "YYYY-MM-DD": the date a person
+// expects on a receipt they just bought.
+std::string localDateToday();
+
 // 1760347800000 -> "2025-10-13T09:30:00.000Z"
 std::string formatRfc3339(std::int64_t unixMillis);
 

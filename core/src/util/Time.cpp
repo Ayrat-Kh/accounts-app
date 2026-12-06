@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstdio>
+#include <ctime>
 
 namespace receipts::time {
 
@@ -40,6 +41,15 @@ CivilDate civilFromDays(std::int64_t days) {
 std::int64_t nowUnixMillis() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch())
         .count();
+}
+
+std::string localDateToday() {
+    const std::time_t now = std::time(nullptr);
+    std::tm local{};
+    localtime_r(&now, &local); // std::chrono::current_zone is missing from Android's libc++
+    char buffer[16];
+    std::strftime(buffer, sizeof buffer, "%Y-%m-%d", &local);
+    return buffer;
 }
 
 std::optional<std::int64_t> daysFromCivil(int year, int month, int day) {

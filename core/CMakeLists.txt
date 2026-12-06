@@ -39,8 +39,20 @@ add_library(receipts_core STATIC
     src/models/PublisherModelSource.cpp
     src/net/CurlHttpTransport.cpp
     src/ocr/TesseractOcrEngine.cpp
+    src/platform/SystemLogger.cpp
     src/store/LocalReceiptStore.cpp
     src/store/Sqlite.cpp
+    src/ui/AppViewModel.cpp
+    src/ui/Formatting.cpp
+    src/ui/ModelsViewModel.cpp
+    src/ui/MonthSections.cpp
+    src/ui/Preferences.cpp
+    src/ui/ReceiptDetailViewModel.cpp
+    src/ui/ReceiptListViewModel.cpp
+    src/ui/ReviewForm.cpp
+    src/ui/ReviewViewModel.cpp
+    src/ui/SettingsViewModel.cpp
+    src/ui/UserMessage.cpp
     src/util/Files.cpp
     src/util/Text.cpp
     src/util/Time.cpp
@@ -83,7 +95,12 @@ if(RECEIPTS_BUILD_TESTS)
         tests/ReceiptFieldsTest.cpp
         tests/ScanAccuracyTest.cpp
         tests/SyncEngineTest.cpp
-        tests/TextAndTimeTest.cpp)
+        tests/TextAndTimeTest.cpp
+        tests/ui/FormattingTest.cpp
+        tests/ui/MonthSectionsTest.cpp
+        tests/ui/PreferencesTest.cpp
+        tests/ui/ReviewFormTest.cpp
+        tests/ui/ViewModelsTest.cpp)
     target_include_directories(receipts_core_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
     target_link_libraries(receipts_core_tests PRIVATE receipts_core_internals Catch2::Catch2WithMain)
     target_compile_definitions(receipts_core_tests PRIVATE
