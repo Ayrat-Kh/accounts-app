@@ -12,6 +12,7 @@
 #include "inference/LlamaEmbeddingEngine.hpp"
 #include "inference/OpenAiCompatibleEngine.hpp"
 #include "models/ModelDownloader.hpp"
+#include "models/PublisherModelSource.hpp"
 #include "net/CurlHttpTransport.hpp"
 #include "ocr/TesseractOcrEngine.hpp"
 #include "store/LocalReceiptStore.hpp"
@@ -49,6 +50,14 @@ std::vector<std::string> requiredModelFiles(const CoreConfig &config) {
     return files;
 }
 
+std::unique_ptr<models::ModelSource> makeModelSource(ModelOrigin origin, std::shared_ptr<net::HttpTransport> transport,
+                                                     api::ApiClient &api) {
+    if (origin == ModelOrigin::AccountsServer) {
+        return std::make_unique<models::ServerModelSource>(api);
+    }
+    return std::make_unique<models::PublisherModelSource>(std::move(transport));
+}
+
 std::string newLocalId() {
     static std::mutex mutex;
     static std::mt19937_64 random{std::random_device{}()};
@@ -84,6 +93,7 @@ struct ReceiptsService::Impl {
     api::ApiClient api;
     std::unique_ptr<store::LocalReceiptStore> store;
     app::SyncEngine sync;
+    std::unique_ptr<models::ModelSource> modelSource;
     models::ModelDownloader models;
 
     std::mutex scanMutex;
@@ -96,7 +106,8 @@ struct ReceiptsService::Impl {
           modelsDirectory(fs::path(config.dataDirectory) / "models"),
           transport(std::make_shared<net::CurlHttpTransport>(config.caCertificatesDirectory)),
           api(transport, config.apiBaseUrl, secureStore), store(std::move(localStore)), sync(api, *store, *logger),
-          models(api, modelsDirectory, *logger) {}
+          modelSource(makeModelSource(config.modelOrigin, transport, api)),
+          models(*modelSource, modelsDirectory, *logger) {}
 
     Result<std::unique_ptr<inference::EmbeddingEngine>> makeEmbeddingEngine(const EngineConfig &engine) {
         if (engine.kind == EngineConfig::Kind::Local) {

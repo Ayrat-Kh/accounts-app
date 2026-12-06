@@ -1,9 +1,9 @@
 #include "api/ApiClient.hpp"
 
 #include "api/ApiJson.hpp"
+#include "net/ContentRange.hpp"
 #include "util/Files.hpp"
 
-#include <charconv>
 #include <format>
 
 namespace receipts::api {
@@ -222,16 +222,11 @@ Result<AssetPiece> ApiClient::downloadAssetPiece(const std::string &name, std::u
     if (!response) {
         return std::unexpected(response.error());
     }
-    // "Content-Range: bytes 0-8388607/309855456" -> 309855456
-    const std::string &contentRange = response->headers["content-range"];
-    const auto slash = contentRange.rfind('/');
-    std::uint64_t totalSize = 0;
-    if (slash == std::string::npos ||
-        std::from_chars(contentRange.data() + slash + 1, contentRange.data() + contentRange.size(), totalSize).ec !=
-            std::errc{}) {
+    const auto totalSize = net::totalSizeFromContentRange(response->headers["content-range"]);
+    if (!totalSize) {
         return fail(ErrorCode::Server, "asset response without a valid Content-Range");
     }
-    return AssetPiece{std::move(response->body), totalSize};
+    return AssetPiece{std::move(response->body), *totalSize};
 }
 
 } // namespace receipts::api

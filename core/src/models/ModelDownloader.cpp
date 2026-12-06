@@ -11,7 +11,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
-constexpr std::uint64_t pieceSize = 8 * 1024 * 1024; // the server's maximum per request
+constexpr std::uint64_t pieceSize = 8 * 1024 * 1024; // what both sources serve per request
 
 std::uint64_t sizeOrZero(const fs::path &path) {
     std::error_code error;
@@ -27,8 +27,8 @@ bool isSafeFileName(const std::string &name) {
 
 } // namespace
 
-ModelDownloader::ModelDownloader(api::ApiClient &api, fs::path modelsDirectory, Logger &logger)
-    : api_(api), modelsDirectory_(std::move(modelsDirectory)), logger_(logger) {}
+ModelDownloader::ModelDownloader(ModelSource &source, fs::path modelsDirectory, Logger &logger)
+    : source_(source), modelsDirectory_(std::move(modelsDirectory)), logger_(logger) {}
 
 fs::path ModelDownloader::localPath(const std::string &assetName) const {
     if (assetName.ends_with(".traineddata")) {
@@ -42,7 +42,7 @@ bool ModelDownloader::hasAll(const std::vector<std::string> &assetNames) const {
 }
 
 Result<void> ModelDownloader::downloadAll(ProgressListener *progress) {
-    auto assets = api_.listAssets();
+    auto assets = source_.listAssets();
     if (!assets) {
         return std::unexpected(assets.error());
     }
@@ -75,7 +75,7 @@ Result<void> ModelDownloader::download(const api::AssetInfo &asset, std::uint64_
     bytesDoneOverall += offset;
     while (offset < asset.size) {
         const std::uint64_t last = std::min(offset + pieceSize, asset.size) - 1;
-        auto piece = api_.downloadAssetPiece(asset.name, offset, last);
+        auto piece = source_.downloadPiece(asset, offset, last);
         if (!piece) {
             return std::unexpected(piece.error());
         }

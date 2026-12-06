@@ -36,6 +36,7 @@ add_library(receipts_core STATIC
     src/inference/LlamaEmbeddingEngine.cpp
     src/inference/OpenAiCompatibleEngine.cpp
     src/models/ModelDownloader.cpp
+    src/models/PublisherModelSource.cpp
     src/net/CurlHttpTransport.cpp
     src/ocr/TesseractOcrEngine.cpp
     src/store/LocalReceiptStore.cpp
@@ -77,6 +78,7 @@ if(RECEIPTS_BUILD_TESTS)
         tests/LocalReceiptStoreTest.cpp
         tests/ModelDownloaderTest.cpp
         tests/OpenAiCompatibleEngineTest.cpp
+        tests/PublisherModelSourceTest.cpp
         tests/PriceExtractorTest.cpp
         tests/ReceiptFieldsTest.cpp
         tests/ScanAccuracyTest.cpp

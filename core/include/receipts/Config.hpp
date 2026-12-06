@@ -26,8 +26,15 @@ struct EngineConfig {
     std::chrono::seconds timeout{30};
 };
 
+// Where the scanner's model files are downloaded from.
+enum class ModelOrigin {
+    Publishers,     // GitHub and Hugging Face, pinned and checksummed; no account needed
+    AccountsServer, // our mirror at apiBaseUrl; needs a signed-in user
+};
+
 struct CoreConfig {
     std::string apiBaseUrl = "https://accounts.fernfall.cloud";
+    ModelOrigin modelOrigin = ModelOrigin::Publishers;
     // Writable directory owned by the library: local database, photos, models.
     std::string dataDirectory;
     // The user's usual currency (ISO 4217), for receipts that print none.

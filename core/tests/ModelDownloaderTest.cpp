@@ -59,9 +59,10 @@ struct Fixture {
         return store;
     }();
     api::ApiClient api{transport, "https://api.test", secrets};
+    models::ServerModelSource source{api};
     RecordingLogger logger;
     TempDirectory directory;
-    models::ModelDownloader downloader{api, directory.path(), logger};
+    models::ModelDownloader downloader{source, directory.path(), logger};
 };
 
 } // namespace
